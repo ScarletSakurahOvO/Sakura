@@ -2,59 +2,45 @@
 </script>
 
 <template>
-  <!-- 全宽独立定位画布：背景 #B4A7A7，字体 #EAE5E5，统一使用 Google Sans Flex（中文回退无衬线黑体） -->
+  <!-- 全宽独立定位画布：保持 1363px 高度，背景为暖米白 #F9F5EE -->
   <section
-    class="relative w-full min-w-[1440px] min-h-screen bg-[#B4A7A7] text-[#EAE5E5] font-['Google_Sans_Flex','PingFang_SC','Noto_Sans_SC',sans-serif] select-none"
+    class="relative w-full min-w-[1440px] h-[1363px] bg-[#F9F5EE] font-['Google_Sans_Flex','PingFang_SC','Noto_Sans_SC',sans-serif] select-none overflow-hidden"
   >
-    <!-- 1. 顶部居中引导语 -->
-    <div class="absolute top-[168px] left-1/2 -translate-x-1/2 whitespace-nowrap">
-      <p class="text-[20px] font-normal tracking-[0.02em] text-[#EAE5E5]/90">
-        <span>
-          <span>I don't really know how to design, but I...</span>
-        </span>
-      </p>
-    </div>
+    <!-- 1. 顶部居中引导语：垂直中心锚定在顶部留白（292px）的正中点 146px 处，确保上下间距严格相等 -->
+    <p
+      class="absolute top-[146px] left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[19px] font-normal tracking-[0.02em] text-[#9E8A74]"
+    >
+      I don't really know how to design, but I...
+    </p>
 
-    <!-- 2. 第一组：Web Development + 短分割线 + 关键词 -->
-    <div class="absolute top-[276px] left-[320px]">
-      <h2 class="text-[120px] font-medium leading-none tracking-[-0.02em] text-[#EAE5E5]">
+    <!-- 2. 页面正中心竖版插画 -->
+    <figure
+      class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[507px] h-[779px] overflow-hidden bg-[#EAE6DF]"
+    >
+      <img
+        src="/images/about/about7.webp"
+        alt="About illustration"
+        class="w-full h-full object-cover"
+      />
+    </figure>
+
+    <!-- 3. 双行交叠大字号标题：相对画布垂直中心下移 82px，完整避开人物头部 -->
+    <div
+      class="pointer-events-none absolute top-[calc(50%+82px)] left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 text-center whitespace-nowrap"
+    >
+      <h2
+        class="font-['Google_Sans_Flex','PingFang_SC','Noto_Sans_SC',sans-serif] text-[128px] font-normal leading-[0.95] tracking-[-0.02em] text-[#9E8A74]"
+      >
         <span>
-          <span>Web Development</span>
+          <span>
+            <span>Web Development</span>
+          </span>
+
+          <span>
+            <span class="block">development</span>
+          </span>
         </span>
       </h2>
-
-      <!-- 标题下方短横线 -->
-      <div class="mt-[22px] w-[563px] h-[2px] bg-[#EAE5E5]/75"></div>
-
-      <!-- 关键词标签 -->
-      <div
-        class="mt-[16px] flex items-center gap-[22px] text-[13px] font-normal tracking-[0.06em] text-[#EAE5E5]/90"
-      >
-        <span>独立</span>
-        <span>AI</span>
-        <span>架构</span>
-      </div>
-    </div>
-
-    <!-- 3. 第二组：development + 短分割线 + 关键词（与上方保持同一 left-[320px] 左对齐） -->
-    <div class="absolute top-[548px] left-[320px]">
-      <p class="text-[120px] font-medium leading-none tracking-[-0.02em] text-[#EAE5E5]">
-        <span>
-          <span>development</span>
-        </span>
-      </p>
-
-      <!-- 标题下方短横线 -->
-      <div class="mt-[22px] w-[563px] h-[2px] bg-[#EAE5E5]/75"></div>
-
-      <!-- 关键词标签 -->
-      <div
-        class="mt-[16px] flex items-center gap-[22px] text-[13px] font-normal tracking-[0.06em] text-[#EAE5E5]/90"
-      >
-        <span>今天</span>
-        <span>明天</span>
-        <span>未来</span>
-      </div>
     </div>
   </section>
 </template>

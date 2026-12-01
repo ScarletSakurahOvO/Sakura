@@ -33,7 +33,7 @@ export const navItems = [
   },
   {
     label: 'Contact',
-    to: '',
+    to: '/contact',
     image: '/images/hero/hero6.webp',
     words: ['Letter', 'Voice', 'Hello']
   }
