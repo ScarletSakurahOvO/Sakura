@@ -1,5 +1,13 @@
 // app/composables/useBookAnim.ts
-import { ref, watch, onMounted, onUnmounted, type ComponentPublicInstance, type WatchStopHandle } from 'vue'
+import {
+  ref,
+  watch,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  type ComponentPublicInstance,
+  type WatchStopHandle
+} from 'vue'
 import gsap from 'gsap'
 
 export function useBookAnim(itemCount: number) {
@@ -11,8 +19,10 @@ export function useBookAnim(itemCount: number) {
   const SCROLL_SPEED = 1.1 // 滚轮跟手灵敏度
   const LERP_FACTOR = 0.14 // 跟随顺滑度（0.08 ~ 0.25 之间）
 
+  const isDesktop = ref(false)
   const cardRefs = ref<(HTMLElement | null)[]>([])
   const coverRefs = ref<(HTMLElement | null)[]>([])
+  const mobileCoverRefs = ref<(HTMLElement | null)[]>([])
   const leftContentRef = ref<HTMLElement | null>(null)
   const displayIndex = ref(0)
   const isPageTransitioning = useState('isPageTransitioning', () => false)
@@ -23,20 +33,23 @@ export function useBookAnim(itemCount: number) {
   let currentOffset = 0
   let isCanvasRevealing = true
   let revealTl: gsap.core.Timeline | null = null
+  let mobileObserver: IntersectionObserver | null = null
+  let mediaQuery: MediaQueryList | null = null
   let stopTransitionWatch: WatchStopHandle | null = null
 
-  // 收集灰色画布外层节点
+  // 收集桌面端灰色画布外层节点
   const setCardRef = (el: Element | ComponentPublicInstance | null, index: number) => {
-    if (el instanceof HTMLElement) {
-      cardRefs.value[index] = el
-    }
+    cardRefs.value[index] = el instanceof HTMLElement ? el : null
   }
 
-  // 收集内部书封图片节点
+  // 收集桌面端内部书封图片节点
   const setCoverRef = (el: Element | ComponentPublicInstance | null, index: number) => {
-    if (el instanceof HTMLElement) {
-      coverRefs.value[index] = el
-    }
+    coverRefs.value[index] = el instanceof HTMLElement ? el : null
+  }
+
+  // 收集移动端书封外层占位容器节点
+  const setMobileCoverRef = (el: Element | ComponentPublicInstance | null, index: number) => {
+    mobileCoverRefs.value[index] = el instanceof HTMLElement ? el : null
   }
 
   const switchLeftContent = (nextIndex: number) => {
@@ -85,8 +98,8 @@ export function useBookAnim(itemCount: number) {
   }
 
   const handleWheel = (e: WheelEvent) => {
-    // 入场动画未结束前拦截滚轮事件，避免卡片位移错乱
-    if (isCanvasRevealing) return
+    // 非桌面端或入场动画未结束前拦截处理
+    if (!isDesktop.value || isCanvasRevealing) return
     const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
     targetOffset -= delta * SCROLL_SPEED
   }
@@ -102,10 +115,11 @@ export function useBookAnim(itemCount: number) {
     }
   }
 
-  // 执行两段式串行入场动画：先完成灰色画布延伸，再启动书籍封面延伸
-  const playRevealAnimation = () => {
+  // 桌面端两段式串行入场动画：先展开灰色画布，再自上而下展开书封
+  const playDesktopReveal = () => {
     const cards = cardRefs.value.filter((el): el is HTMLElement => el !== null)
     const covers = coverRefs.value.filter((el): el is HTMLElement => el !== null)
+    if (!cards.length || !covers.length) return
 
     revealTl = gsap.timeline({
       onComplete: () => {
@@ -113,7 +127,6 @@ export function useBookAnim(itemCount: number) {
       }
     })
 
-    // 第一阶段：灰色画布从局部左侧向右侧（视觉往右上方）延伸显示
     revealTl.fromTo(
       cards,
       { clipPath: 'inset(0 100% 0 0)' },
@@ -124,51 +137,135 @@ export function useBookAnim(itemCount: number) {
       }
     )
 
-    // 第二阶段：画布完全展开后，书籍封面从局部顶部向底部（视觉往右下方）延伸显示
     revealTl.fromTo(
       covers,
       { clipPath: 'inset(0 0 100% 0)' },
       {
         clipPath: 'inset(0 0 0% 0)',
-        duration: 1.50,
+        duration: 1.5,
         ease: 'power3.out'
       }
     )
   }
 
-  onMounted(() => {
-    updateCardsPosition()
-    gsap.ticker.add(tick)
+  // 移动端书封动画：观察外层占位容器，触发内部图片自上而下展开
+  const setupMobileReveal = () => {
+    const wrappers = mobileCoverRefs.value.filter((el): el is HTMLElement => el !== null)
+    if (!wrappers.length) return
 
-    // 若正处于路由切换转场中，等待全局页面完全铺开后再启动入场动画；直接刷新则立即播放
+    wrappers.forEach((wrapper) => {
+      const img = wrapper.querySelector('img')
+      if (img) {
+        gsap.set(img, { clipPath: 'inset(0 0 100% 0)' })
+      }
+    })
+
+    mobileObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          const wrapper = entry.target as HTMLElement
+          mobileObserver?.unobserve(wrapper)
+
+          const img = wrapper.querySelector('img')
+          if (!img) return
+
+          gsap.fromTo(
+            img,
+            { clipPath: 'inset(0 0 100% 0)' },
+            {
+              clipPath: 'inset(0 0 0% 0)',
+              duration: 1.15,
+              ease: 'power3.out'
+            }
+          )
+        })
+      },
+      {
+        threshold: 0.05
+      }
+    )
+
+    wrappers.forEach((wrapper) => mobileObserver?.observe(wrapper))
+  }
+
+  // 清理当前运行模式的帧循环、观察器与补间实例
+  const cleanupMode = () => {
+    revealTl?.kill()
+    revealTl = null
+    mobileObserver?.disconnect()
+    mobileObserver = null
+    gsap.ticker.remove(tick)
+
+    const mobileImgs = mobileCoverRefs.value
+      .map((el) => el?.querySelector('img') ?? null)
+      .filter((el): el is HTMLImageElement => el !== null)
+
+    const targets = [
+      ...cardRefs.value,
+      ...coverRefs.value,
+      ...mobileCoverRefs.value,
+      ...mobileImgs,
+      leftContentRef.value
+    ].filter((el): el is HTMLElement => el !== null)
+
+    if (targets.length) {
+      gsap.killTweensOf(targets)
+    }
+  }
+
+  // 根据当前视口模式初始化对应交互与动效
+  const initCurrentMode = async () => {
+    cleanupMode()
+    await nextTick()
+
+    if (isDesktop.value) {
+      isCanvasRevealing = true
+      updateCardsPosition()
+      gsap.ticker.add(tick)
+      playDesktopReveal()
+    } else {
+      isCanvasRevealing = false
+      setupMobileReveal()
+    }
+  }
+
+  const handleMediaChange = (e: MediaQueryListEvent) => {
+    isDesktop.value = e.matches
+    if (!isPageTransitioning.value) {
+      initCurrentMode()
+    }
+  }
+
+  onMounted(() => {
+    mediaQuery = window.matchMedia('(min-width: 1024px)')
+    isDesktop.value = mediaQuery.matches
+    mediaQuery.addEventListener('change', handleMediaChange)
+
     if (isPageTransitioning.value) {
       stopTransitionWatch = watch(isPageTransitioning, (transitioning) => {
         if (!transitioning) {
           stopTransitionWatch?.()
           stopTransitionWatch = null
-          playRevealAnimation()
+          initCurrentMode()
         }
       })
     } else {
-      playRevealAnimation()
+      initCurrentMode()
     }
   })
 
   onUnmounted(() => {
     stopTransitionWatch?.()
-    revealTl?.kill()
-    const targets = [...cardRefs.value, ...coverRefs.value,leftContentRef.value].filter(
-      (el): el is HTMLElement => el !== null
-    )
-    if (targets.length) {
-      gsap.killTweensOf(targets)
-    }
-    gsap.ticker.remove(tick)
+    mediaQuery?.removeEventListener('change', handleMediaChange)
+    cleanupMode()
   })
 
   return {
+    isDesktop,
     setCardRef,
     setCoverRef,
+    setMobileCoverRef,
     leftContentRef,
     displayIndex,
     handleWheel

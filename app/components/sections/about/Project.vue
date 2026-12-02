@@ -6,8 +6,8 @@ import { currentTrack } from '@/data/music'
   <section
     class="w-full min-w-[1440px] min-h-screen bg-[#F7F3EB] text-[#141414] font-['Google_Sans_Flex','PingFang_SC','Noto_Sans_SC',sans-serif] pt-[180px] pb-[140px]"
   >
-    <!-- 右边缘与顶部导航栏 right-[158px] 保持对齐 -->
-    <div class="w-fit ml-auto mr-[158px]">
+    <!-- 右边缘与顶部导航栏 right-[60px] 保持对齐 -->
+    <div class="w-fit ml-auto mr-[60px]">
       <!-- 1. 顶部标题与右侧小字备注（直接写在模板中） -->
       <div class="flex items-baseline">
         <h2 class="text-[64px] font-normal leading-none tracking-[-0.02em] text-[#111111]">
