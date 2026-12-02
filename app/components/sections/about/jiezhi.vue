@@ -1,41 +1,27 @@
+<!-- app/components/sections/about/jiezhi.vue -->
 <template>
-  <!-- 1. 将高度从 h-[550px] 下调至 h-[543px]，使米色块顶边刚好落在图片斜切起点 -->
-  <section
-    class="relative z-10 w-full h-[541px] flex items-end select-none font-['Google_Sans_Flex','PingFang_SC','Noto_Sans_SC',sans-serif]"
+  <!-- 纯粹的“切角梯形图（150×700） + 纯白画布”组合浮层组件 -->
+  <div
+    class="flex w-full items-stretch select-none font-['Google_Sans_Flex','PingFang_SC','Noto_Sans_SC',sans-serif] lg:h-[700px] lg:min-w-0 lg:flex-1"
   >
-    <!-- 左侧：米色板块 -->
-    <div class="w-[538px] h-full shrink-0 bg-[#F9F5EE] pl-[136px] flex flex-col justify-center">
-      <!-- 双层错位主标题 -->
-      <div class="relative inline-block leading-none">
-        <span
-          aria-hidden="true"
-          class="absolute top-[6px] left-[8px] text-[64px] font-medium tracking-[0.04em] text-[#DFD5CD]"
-        >
-          节制
-        </span>
-        <h2 class="relative text-[64px] font-medium tracking-[0.04em] text-[#8A6D67]">
-          节制
-        </h2>
-      </div>
-
-      <!-- 副标题 -->
-      <p class="mt-[18px] text-[12px] font-normal tracking-[0.02em] text-[#333333]">
-        这是我的七美德之首，也是我的做事风格
-      </p>
+    <!-- 左侧：切角图片条（移动端裁去左半边保留右半斜切，桌面端严格保持 150×700 尺寸） -->
+    <div
+      class="relative w-[40px] shrink-0 self-stretch overflow-hidden sm:w-[64px] lg:h-[700px] lg:w-[150px] lg:self-auto"
+    >
+      <img
+        src="/images/about/about6.webp"
+        alt="节制"
+        class="absolute top-0 right-0 h-full w-auto max-w-none lg:static lg:h-full lg:w-full"
+      />
     </div>
 
-    <!-- 中间：Figma 导出的切角图片条（162 × 765） -->
-    <img
-      src="/images/about/about6.webp"
-      alt="节制"
-      class="w-[162px] h-[765px] shrink-0 block"
-    />
-
-    <!-- 右侧：纯白画布 -->
+    <!-- 右侧：纯白画布（文字内容保持不变） -->
     <div
-      class="flex-1 h-[765px] bg-white pl-[240px] pt-[222px] text-[24px] font-normal leading-[1.5] tracking-[0.02em] text-[#2C2C2C]"
+      class="min-w-0 flex-1 bg-white px-[22px] pt-[44px] pb-[56px] text-[13.5px] font-normal leading-[1.7] tracking-[0.01em] text-[#2C2C2C] sm:px-[44px] sm:pt-[60px] sm:pb-[76px] sm:text-[17px] sm:tracking-[0.02em] lg:h-[700px] lg:pt-[204px] lg:pr-0 lg:pb-0 lg:pl-[180px] xl:pl-[240px] lg:text-[24px] lg:leading-[1.5]"
     >
-      <div class="space-y-[52px] font-['Google_Sans_Flex','PingFang_SC','Noto_Sans_SC',sans-serif] font-light">
+      <div
+        class="space-y-[24px] font-['Google_Sans_Flex','PingFang_SC','Noto_Sans_SC',sans-serif] font-light sm:space-y-[34px] lg:space-y-[48px]"
+      >
         <p>
           <span class="block">
             <span>很简单的事情我都会尝试去做</span>
@@ -67,5 +53,5 @@
         </p>
       </div>
     </div>
-  </section>
+  </div>
 </template>
