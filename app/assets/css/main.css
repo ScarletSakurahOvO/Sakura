@@ -1,0 +1,74 @@
+/* 1. 统一盒模型计算方式，防止内边距和边框撑大元素预设宽高 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 2. 清除所有元素默认的浏览器外边距 */
+* {
+  margin: 0;
+}
+
+/* 3. 优化页面基础高度、默认行高与字体抗锯齿渲染 */
+html,
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 4. 消除图片与矢量图形底部的幽灵空隙，并限制最大宽度防止溢出容器 */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 5. 让表单控件与按钮自动继承父级字体样式，而非使用系统默认小字体 */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* 6. 清除按钮默认的灰色背景与立体边框 */
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* 7. 清除无序与有序列表的默认圆点、序号及左侧缩进 */
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+/* 8. 去除链接默认的蓝色字体与下划线，改为继承所在容器文字颜色 */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 9. 防止长英文单词或网址在窄屏下撑破布局容器 */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+/* 10. 为 Nuxt 根节点建立独立层叠上下文，避免弹窗与背景图层级冲突 */
+#__nuxt {
+  isolation: isolate;
+}
