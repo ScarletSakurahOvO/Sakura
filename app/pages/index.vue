@@ -206,7 +206,9 @@
 </template>
 
 <style scoped>
-/* 页面样式 */
+/* =========================================
+   1. 页面容器与脱离文档流的标题层
+   ========================================= */
 .main-content {
   width: 100%;
   min-height: calc(100vh - 100px);
@@ -214,7 +216,6 @@
 }
 
 .container {
-  /* 相对定位 */
   container-type: inline-size;
   position: relative;
   box-sizing: border-box;
@@ -222,17 +223,14 @@
   padding: 0 40px;
 }
 
-/* 标题脱离文档流 */
 .hero-texts {
-  /* 绝对定位 */
+  --box-size: 12.5cqw;
   position: relative;
   width: 100%;
   height: 0;
 }
 
-/* 标题内容 */
 .hero-h1 {
-  --box-size: 12.5cqw;
   position: absolute;
   top: calc(var(--box-size) * 1.1);
   width: 100%;
@@ -244,15 +242,13 @@
   text-align: left;
   word-break: keep-all;
   overflow-wrap: normal;
+  font-family: 'Instrument Serif', serif;
+  font-size: var(--box-size);
+  font-weight: 200;
+  line-height: 1;
   pointer-events: none;
   user-select: none;
   z-index: 2;
-  /* font-size: 230px; */
-  font-family: 'Instrument Serif',serif;
-  font-size: var(--box-size);
-  /* 字重 */
-  font-weight: 200;
-  line-height: 1;
 }
 
 .hero-word-mask {
@@ -265,7 +261,6 @@
 }
 
 .hero-bio {
-  --box-size: 12.5cqw;
   position: absolute;
   top: calc(var(--box-size) * 2.1);
   left: calc(var(--box-size) * 5.4);
@@ -279,10 +274,12 @@
   z-index: 2;
 }
 
-/* 方格 grid 布局容器 */
+/* =========================================
+   2. 八列主网格骨架与单层边框系统
+   ========================================= */
 .hero-boxes {
   --border-opacity: 1;
-  --color-border-light: rgba(3, 3, 3, 0.08);
+  --color-border-light: rgba(0, 0, 0, 0.04);
   position: relative;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
@@ -303,54 +300,74 @@
   pointer-events: none;
 }
 
-/* 全部 32 个顶层主方格 */
+/* 基础网格单元（共用底色、单层内阴影与居中对齐） */
 .grid-box,
-.subgrid-group,
-.number-group {
-  position: relative;
+.subgrid-box,
+.number-box {
   box-sizing: border-box;
-  aspect-ratio: 1;
-  width: 100%;
-  height: auto;
+  background-color: rgb(253, 253, 253);
   box-shadow: var(--color-border-light) 0px 0px 0px 1px inset;
+  /* 不在统一设置opacity度，保持默认 */
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* 全部 32 个顶层主方格（保留 relative 作为内部绝对定位基准） */
+.grid-box {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  height: auto;
   overflow: hidden;
   grid-row: var(--r, auto);
   grid-column: var(--c, auto);
 }
 
-/* 5 组 2×2 四宫格内部网格划分 */
-.subgrid-group,
-.number-group {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
+/* =========================================
+   3. 2×2 四宫格嵌套容器与内部小格
+   ========================================= */
+/* 四宫格宿主取消外框，外边线由内部 4 个小格拼合，防止多层叠加变黑 */
+.type-stars,
+.type-odometer {
+  box-shadow: none;
 }
 
-/* 四宫格内部小方格 */
-.subgrid-box,
-.number-box {
+.subgrid-group,
+.number-group {
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  box-shadow: var(--color-border-light) 0px 0px 0px 1px inset;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  /* 方格内的字体样式/大小 */
-  font-family: 'space Mono', monospace;
-  font-size: 40px;
-  /* 字体颜色 */
-  color: rgb(3 3 3 / 40%);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  overflow: hidden;
 }
 
-/* 图片显示 */
- .figmaaa,
- .biliaaa,
- .geminiaaa
- {
+/* 仅四宫格内部最小设置，用于双线相交 */
+.subgrid-box,
+.number-box {
+  width: 100%;
+  height: 100%;
+  background-color: rgb(255 255 255);
+  opacity: 0.7;
+  font-family: 'Space Mono', monospace;
+  font-size: 40px;
+  color: rgb(3 3 3 / 55%);
+}
+
+.subgrid-box img {
+  display: block;
+  opacity: 0.4;
+}
+
+/* =========================================
+   4. 单个方格内的图标与竖排文字
+   ========================================= */
+/* 应用图标（去色并降低透明度以融入灰阶视觉） */
+.figmaaa,
+.biliaaa,
+.geminiaaa {
   width: 48px;
   height: 48px;
   border-radius: 10px;
@@ -358,40 +375,37 @@
   opacity: 0.5;
 }
 
-/* 冰元素svg */
+/* 冰元素 SVG */
 .bing {
   width: 101px;
   height: 101px;
 }
 
-/* 樱花svg */
+/* 樱花 SVG */
 .hua {
   width: 71px;
   height: 71px;
   opacity: 0.5;
 }
 
-/* (1,8)两个词语 */
-
+/* 右上角 (1,8) 竖排翻转文字 */
 .ci {
-  font-size: 14px;
-  font-family: 'Space Mono', monospace;
   position: absolute;
   bottom: 16px;
   left: calc(100% - 16px);
   transform: rotate(-90deg);
   transform-origin: bottom left;
   white-space: nowrap;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  color: rgb(3 3 3 / 40%);
+  color: rgb(3 3 3);
+  opacity: 0.65;
+  -webkit-font-smoothing: antialiased;
   pointer-events: none;
- user-select: none;
-}
-
-.subgrid-box img {
-  display: block;
-  opacity: 0.4;
+  user-select: none;
 }
 </style>
