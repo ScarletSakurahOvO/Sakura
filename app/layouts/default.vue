@@ -6,29 +6,29 @@
         <!-- 导航栏 grid 布局容器 -->
         <div class="nav-contain">
           <div class="nav-left">
-            <a href="/" class="nav-link">
+            <NuxtLink to="/" class="nav-link">
               <span class="num"></span>
               <span class="name">Home</span>
-            </a>
+            </NuxtLink>
           </div>
 
           <div class="nav-middle">
-            <a href="/projects" class="nav-link">
+            <NuxtLink to="/projects" class="nav-link">
               <span class="num"></span>
               <span class="name">Projects</span>
-            </a>
-            <a href="/about" class="nav-link">
+            </NuxtLink>
+            <NuxtLink to="/about" class="nav-link"> 
               <span class="num"></span>
-              <span class="name">About me</span>
-            </a>
-            <a href="/collection" class="nav-link">
+              <span class="name">About</span>
+            </NuxtLink>
+            <NuxtLink to="/collection" class="nav-link">
               <span class="num"></span>
               <span class="name">Collection</span>
-            </a>
-            <a href="/contactme" class="nav-link">
+            </NuxtLink>
+            <NuxtLink to="/contact" class="nav-link">
               <span class="num"></span>
-              <span class="name">Contact me</span>
-            </a>
+              <span class="name">Contact</span>
+            </NuxtLink>
           </div>
 
           <div class="nav-right">
@@ -44,9 +44,10 @@
 </template>
 
 <style scoped>
+
 .navbar {
   width: 100%;
-  background-color: #FDFDFD;
+  background-color: transparent;
 }
 
 .container {
@@ -116,4 +117,11 @@
   font-family: 'Instrument Serif', serif;
   font-style: normal;
 }
+
+.nav-link,
+.nav-right {
+  pointer-events: auto;
+  color: inherit;
+}
+
 </style>
